@@ -65,7 +65,6 @@ SOFTWARE="acl \
 ,mesa-utils \
 ,net-tools \
 ,ninja-build \
-,ntpdate \
 ,parted \
 ,pkg-config \
 ,python3-jinja2 \
