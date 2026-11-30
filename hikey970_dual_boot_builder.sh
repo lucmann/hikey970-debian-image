@@ -16,6 +16,7 @@ SOFTWARE="acl \
 ,dbus \
 ,dbus-x11 \
 ,dhcpcd5 \
+,fastfetch \
 ,fd-find \
 ,firmware-linux-nonfree \
 ,firmware-ti-connectivity \
@@ -62,7 +63,6 @@ SOFTWARE="acl \
 ,libxxf86vm-dev \
 ,lightdm \
 ,mesa-utils \
-,neofetch \
 ,net-tools \
 ,ninja-build \
 ,ntpdate \

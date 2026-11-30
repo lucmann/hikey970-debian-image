@@ -76,7 +76,7 @@ jobs:
         run: |
           sudo -E bash hikey970_dual_boot_builder.sh
         env:
-          DISTRO: bookworm
+          DISTRO: trixie
           SYSTEM_SIZE: 6144
           SD_IMAGE_SIZE: 256000
           BOOT_SIZE: 1024
