@@ -2,24 +2,28 @@ name: Build HiKey970 Rootfs
 
 on:
   push:
+    branches:
+      - '**'      # must be listed explicitly: with only tags set, branch pushes do not trigger
+    tags:
+      - 'v*'        # pushing a v* tag triggers a build and publishes a Release
     paths:
       - 'hikey-970'
       - 'rootfs/**'
       - 'hikey970_dual_boot_builder.sh'
       - '.github/workflows/build-rootfs.yml'
-    tags:
-      - 'v*'        # push v* tag 时触发构建并发布 Release
+      # Note: path filters are not evaluated for tag pushes (GitHub skips
+      # paths for tag events): tag pushes always trigger, branch pushes are filtered
   workflow_dispatch:
   repository_dispatch:
     types: [gitlab-push]
   schedule:
-    - cron: '0 6 * * *'  # 每天 UTC 06:00 自动检查
+    - cron: '0 6 * * *'  # daily check at 06:00 UTC
 
 jobs:
   build:
     runs-on: ubuntu-24.04-arm
     permissions:
-      contents: write    # 允许 gh release create
+      contents: write    # allow gh release create
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -81,7 +85,7 @@ jobs:
           SD_IMAGE_SIZE: 256000
           BOOT_SIZE: 1024
           EMMC_FORMAT: "raw sparse"
-          # tag 构建时用 tag 名作镜像版本号（文件名中的 vX.Y）
+          # for tag builds, use the tag name as the image version (the vX.Y in file names)
           VERSION: ${{ github.ref_type == 'tag' && github.ref_name || 'v1.0' }}
 
       - name: Upload debootstrap log
