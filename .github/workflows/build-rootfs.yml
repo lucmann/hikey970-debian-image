@@ -80,6 +80,7 @@ jobs:
           SYSTEM_SIZE: 6144
           SD_IMAGE_SIZE: 256000
           BOOT_SIZE: 1024
+          EMMC_FORMAT: "raw sparse"
           # tag 构建时用 tag 名作镜像版本号（文件名中的 vX.Y）
           VERSION: ${{ github.ref_type == 'tag' && github.ref_name || 'v1.0' }}
 
@@ -94,15 +95,17 @@ jobs:
       - name: Upload eMMC image
         uses: actions/upload-artifact@v4
         with:
-          name: emmc-sparse-img
-          path: build/*.sparse.img*
+          name: emmc-img
+          path: |
+            build/*emmc*.img.gz
+            build/*emmc*.sparse.img.tar.gz
           retention-days: 7
 
       - name: Upload SD card image
         uses: actions/upload-artifact@v4
         with:
           name: sdcard-img
-          path: build/*.img.gz
+          path: build/*sdcard*.img.gz
           retention-days: 7
 
       - name: Create release
@@ -111,8 +114,9 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           gh release create "${GITHUB_REF_NAME}" \
-            build/*.sparse.img.tar.gz \
-            build/*.img.gz \
+            build/*emmc*.img.gz \
+            build/*emmc*.sparse.img.tar.gz \
+            build/*sdcard*.img.gz \
             rootfs/boot/Image.gz \
             rootfs/boot/hi3670-hikey970.dtb \
             --title "HiKey970 Debian ${GITHUB_REF_NAME}" \

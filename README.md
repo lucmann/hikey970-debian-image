@@ -8,8 +8,12 @@ This is a Debian system image (both eMMC and SDCard) for Hikey970 SBC ONLY
 
 # Usage
 
+Write the eMMC image from a booted system on the board (e.g. the SD card
+system). Do NOT use `fastboot flash system`: the bootloader's UFS write path
+is unreliable on this board and corrupts large files.
+
 ```
-fastboot flash system debian_*.sparse.img
+gzip -dc debian_bookworm_emmc.hikey970.*.img.gz | sudo dd of=/dev/sdd12 bs=4M conv=fsync status=progress
 ```
 
 Login

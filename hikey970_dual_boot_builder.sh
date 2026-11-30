@@ -101,6 +101,13 @@ SYSTEM_SIZE=${SYSTEM_SIZE:-'2048'}      # 2GB for rootfs
 BOOT_SIZE=${BOOT_SIZE:-'256'}           # 256MB for boot partition
 SD_IMAGE_SIZE=${SD_IMAGE_SIZE:-'15000'} # 15GB total for SD card image
 
+# eMMC image format(s): a whitespace-separated list of raw and/or sparse.
+# NOTE: `fastboot flash system` corrupts large files on this board (the
+# bootloader's UFS write path is unreliable), so the raw image is meant to be
+# written from a booted system, e.g.:
+#   gzip -dc <img>.gz | sudo dd of=/dev/sdd12 bs=4M conv=fsync status=progress
+EMMC_FORMAT=${EMMC_FORMAT:-'raw'}
+
 # Control flags
 STAGE_1=${STAGE_1:-1} # 1=run, 0=skip
 STAGE_2=${STAGE_2:-1} # 1=run, 0=skip
@@ -129,7 +136,7 @@ OPTIONS:
   --skip-stage1, -s1   Skip stage 1 (alias for --stage2-only)
   
   Build Target:
-  --emmc-only          Build only eMMC sparse image
+  --emmc-only          Build only eMMC image
   --sdcard-only        Build only SD card image
   
   Configuration:
@@ -137,6 +144,9 @@ OPTIONS:
   --distro NAME        Debian/Ubuntu distribution (default: bookworm)
   --version VER        Version tag (default: v1.0)
   --mirrors URL        APT mirror URL
+                       eMMC output format(s) are selected with the EMMC_FORMAT
+                       environment variable: a whitespace-separated list of
+                       raw (default) and/or sparse
   
   Size Options:
   --system-size MB     Root filesystem size in MB (default: 2048)
@@ -402,12 +412,28 @@ EOF
   echo "Stage 2 complete!"
 }
 
-# Build eMMC sparse image for fastboot
+# Build eMMC image(s). EMMC_FORMAT is a whitespace-separated list selecting
+# the output format(s):
+#   raw    - plain ext4 image, gzip compressed (default; write with dd)
+#   sparse - Android sparse image for `fastboot flash system` (known to
+#            corrupt large files on this board, kept for reference)
 build_emmc_image() {
   echo ""
   echo "============================================"
-  echo "Building eMMC Sparse Image"
+  echo "Building eMMC Image (${EMMC_FORMAT})"
   echo "============================================"
+
+  local want_raw=0 want_sparse=0
+  for fmt in ${EMMC_FORMAT}; do
+    case "$fmt" in
+      raw)    want_raw=1 ;;
+      sparse) want_sparse=1 ;;
+      *)
+        echo "Error: unknown EMMC_FORMAT entry: $fmt (expected raw and/or sparse)"
+        exit 1
+        ;;
+    esac
+  done
 
   WORK_ROOTFS="build/rootfs_work"
 
@@ -434,24 +460,39 @@ build_emmc_image() {
   umount ${LOOP_MNT}
   rmdir ${LOOP_MNT}
 
-  # Convert to sparse image
-  SPARSE_IMG="debian_${DISTRO}_emmc.hikey970.${VERSION}.sparse.img"
-  echo "Converting to sparse format for fastboot..."
-  img2simg build/rootfs_emmc.img build/${SPARSE_IMG}
-
-  # Compress
-  echo "Compressing eMMC image..."
-  tar -C build -czf build/${SPARSE_IMG}.tar.gz ${SPARSE_IMG}
-
-  # Cleanup intermediate files
-  rm -f build/rootfs_emmc.img build/${SPARSE_IMG}
-
   echo ""
-  echo "eMMC image complete:"
-  ls -lh build/${SPARSE_IMG}.tar.gz
-  sha1sum build/${SPARSE_IMG}.tar.gz
-  echo ""
-  echo "Flash with: tar xzf build/${SPARSE_IMG}.tar.gz && fastboot flash system ${SPARSE_IMG}"
+  echo "eMMC image(s) complete:"
+
+  # Sparse first: img2simg reads rootfs_emmc.img, the raw branch below renames it
+  if [ ${want_sparse} -eq 1 ]; then
+    SPARSE_IMG="debian_${DISTRO}_emmc.hikey970.${VERSION}.sparse.img"
+    echo "Converting to sparse format for fastboot..."
+    img2simg build/rootfs_emmc.img build/${SPARSE_IMG}
+
+    echo "Compressing eMMC sparse image..."
+    tar -C build -czf build/${SPARSE_IMG}.tar.gz ${SPARSE_IMG}
+    rm -f build/${SPARSE_IMG}
+
+    ls -lh build/${SPARSE_IMG}.tar.gz
+    sha1sum build/${SPARSE_IMG}.tar.gz
+    echo "Flash with: tar xzf build/${SPARSE_IMG}.tar.gz && fastboot flash system ${SPARSE_IMG}"
+  fi
+
+  if [ ${want_raw} -eq 1 ]; then
+    EMMC_IMG="debian_${DISTRO}_emmc.hikey970.${VERSION}.img"
+    mv build/rootfs_emmc.img build/${EMMC_IMG}
+
+    # Compress (the image is a sparse file, zeros compress away)
+    echo "Compressing eMMC image..."
+    gzip -f -9 build/${EMMC_IMG}
+
+    ls -lh build/${EMMC_IMG}.gz
+    sha1sum build/${EMMC_IMG}.gz
+    echo "Write from a booted system on the board (e.g. the SD card system):"
+    echo "  gzip -dc build/${EMMC_IMG}.gz | sudo dd of=/dev/sdd12 bs=4M conv=fsync status=progress"
+  fi
+
+  rm -f build/rootfs_emmc.img
 }
 
 # Build SD card bootable image
@@ -608,9 +649,19 @@ main() {
 
   if [ $BUILD_EMMC -eq 1 ]; then
     echo ""
-    echo "eMMC image:"
-    echo "  build/debian_${DISTRO}_emmc.hikey970.${VERSION}.sparse.img.tar.gz"
-    echo "  Flash: fastboot flash system <image>"
+    echo "eMMC image(s):"
+    case " ${EMMC_FORMAT} " in
+      *" raw "*)
+        echo "  build/debian_${DISTRO}_emmc.hikey970.${VERSION}.img.gz"
+        echo "  Write: gzip -dc <img>.gz | sudo dd of=/dev/sdd12 bs=4M conv=fsync status=progress"
+        ;;
+    esac
+    case " ${EMMC_FORMAT} " in
+      *" sparse "*)
+        echo "  build/debian_${DISTRO}_emmc.hikey970.${VERSION}.sparse.img.tar.gz"
+        echo "  Flash: fastboot flash system <image>"
+        ;;
+    esac
   fi
 
   if [ $BUILD_SDCARD -eq 1 ]; then
