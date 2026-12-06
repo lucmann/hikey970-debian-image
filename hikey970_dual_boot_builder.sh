@@ -21,6 +21,7 @@ SOFTWARE="acl \
 ,firmware-linux-nonfree \
 ,firmware-ti-connectivity \
 ,flex \
+,fonts-noto-cjk \
 ,freeglut3-dev \
 ,g++ \
 ,gdisk \
@@ -90,10 +91,14 @@ SOFTWARE="acl \
 # Extra packages installed via chroot apt in stage 2. These live in
 # <distro>-updates / <distro>-security, which debootstrap --include cannot
 # see (it only resolves packages from the base suite).
+# firefox-esr is in the base suite too, but installing it here picks up the
+# current security-tracked ESR instead of the frozen release version.
 EXTRA_PACKAGES="\
 llvm-22-dev \
 libclang-22-dev \
 libclang-cpp22-dev \
+firefox-esr \
+firefox-esr-l10n-zh-cn \
 "
 
 SYSTEM_SIZE=${SYSTEM_SIZE:-'2048'}      # 2GB for rootfs
