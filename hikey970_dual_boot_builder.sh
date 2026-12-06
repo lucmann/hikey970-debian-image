@@ -6,7 +6,7 @@ DISTRO=${DISTRO:-"bookworm"}
 VERSION=${VERSION:-v1.0}
 echo "Version:" $VERSION
 
-REQUIRED="debootstrap img2simg mkfs.ext4 mkfs.vfat sgdisk parted losetup"
+REQUIRED="debootstrap img2simg mkfs.ext4 mkfs.vfat sgdisk parted losetup curl"
 MIRRORS=${MIRRORS:-}
 SOFTWARE="acl \
 ,alacritty \
@@ -359,6 +359,8 @@ bootstrap_stage_2() {
   [ -d "rootfs/etc/wpa_supplicant" ] && cp -r rootfs/etc/wpa_supplicant ${WORK_ROOTFS}/etc/ 2>/dev/null || true
   [ -d "rootfs/etc/systemd/system" ] && cp -r rootfs/etc/systemd/system ${WORK_ROOTFS}/etc/systemd/ 2>/dev/null || true
   [ -f "rootfs/etc/default/rng-tools" ] && cp rootfs/etc/default/rng-tools ${WORK_ROOTFS}/etc/default/ 2>/dev/null || true
+  [ -d "rootfs/etc/mihomo" ] && cp -r rootfs/etc/mihomo ${WORK_ROOTFS}/etc/ 2>/dev/null || true
+  [ -d "rootfs/etc/sysctl.d" ] && cp -r rootfs/etc/sysctl.d ${WORK_ROOTFS}/etc/ 2>/dev/null || true
   [ -d "rootfs/lib" ] && cp -r rootfs/lib/* ${WORK_ROOTFS}/lib/ 2>/dev/null || true
   [ -d "rootfs/root" ] && cp -r rootfs/root/* ${WORK_ROOTFS}/root/ 2>/dev/null || true
 
@@ -400,6 +402,26 @@ EOF
     umount ${WORK_ROOTFS}/dev
     umount ${WORK_ROOTFS}/sys
     umount ${WORK_ROOTFS}/proc
+  fi
+
+  # Install mihomo (static arm64 binary, no apt deps needed) plus the
+  # metacubexd web dashboard (pre-gzipped static files, served by mihomo's
+  # external-ui handler). The unit and config come from the rootfs overlay.
+  MIHOMO_VERSION=${MIHOMO_VERSION:-"1.19.32"}
+  echo "Installing mihomo ${MIHOMO_VERSION}..."
+  mkdir -p ${WORK_ROOTFS}/usr/local/bin ${WORK_ROOTFS}/etc/mihomo/ui
+  if ! curl -fL "https://github.com/MetaCubeX/mihomo/releases/download/v${MIHOMO_VERSION}/mihomo-linux-arm64-v${MIHOMO_VERSION}.gz" \
+       | gunzip - > ${WORK_ROOTFS}/usr/local/bin/mihomo; then
+    echo "Error: failed to download mihomo"
+    exit 1
+  fi
+  chmod +x ${WORK_ROOTFS}/usr/local/bin/mihomo
+
+  echo "Installing metacubexd web dashboard..."
+  if ! curl -fL "https://github.com/metacubex/metacubexd/releases/latest/download/compressed-dist.tgz" \
+       | tar -xzf - -C ${WORK_ROOTFS}/etc/mihomo/ui; then
+    echo "Error: failed to download metacubexd dashboard"
+    exit 1
   fi
 
   # Run initialization script if exists

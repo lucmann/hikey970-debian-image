@@ -1,0 +1,50 @@
+# mihomo 配置模板
+# 首次启动后编辑本文件填入订阅（proxy-providers 或 proxies），然后：
+#   systemctl restart mihomo
+# Web 面板: http://<板子IP>:9090/ui
+
+mixed-port: 7890            # HTTP/SOCKS5 混合代理端口
+allow-lan: true             # 允许局域网其他设备使用本机代理
+external-controller: 0.0.0.0:9090   # RESTful API（Web 面板走这里）
+external-ui: ui             # 相对 -d 目录，即 /etc/mihomo/ui
+
+tun:
+  enable: true
+  stack: system             # 也可 gvisor
+  auto-route: true
+  auto-detect-interface: true
+  dns-hijack:
+    - any:53
+
+dns:
+  enable: true
+  listen: 0.0.0.0:1053
+  enhanced-mode: fake-ip
+  fake-ip-range: 198.18.0.1/16
+  nameserver:
+    - 223.5.5.5
+    - 119.29.29.29
+
+# 节点来源。二选一：
+# 1) 订阅链接（推荐）：
+# proxy-providers:
+#   airport:
+#     type: http
+#     url: "https://你的订阅地址"
+#     interval: 86400
+#     health-check:
+#       enable: true
+#       url: https://www.gstatic.com/generate_204
+# proxy-groups:
+#   - name: PROXY
+#     type: select
+#     use:
+#       - airport
+# rules:
+#   - MATCH,PROXY
+#
+# 2) 手写节点：直接填 proxies/proxy-groups/rules
+proxies: []
+proxy-groups: []
+rules:
+  - MATCH,DIRECT
