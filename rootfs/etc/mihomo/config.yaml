@@ -1,16 +1,17 @@
-# mihomo 配置模板
-# 首次启动后编辑本文件填入订阅（proxy-providers 或 proxies），然后：
+# mihomo config template
+# After first boot, fill in your subscription (proxy-providers or proxies),
+# then run:
 #   systemctl restart mihomo
-# Web 面板: http://<板子IP>:9090/ui
+# Web dashboard: http://<board IP>:9090/ui
 
-mixed-port: 7890            # HTTP/SOCKS5 混合代理端口
-allow-lan: true             # 允许局域网其他设备使用本机代理
-external-controller: 0.0.0.0:9090   # RESTful API（Web 面板走这里）
-external-ui: ui             # 相对 -d 目录，即 /etc/mihomo/ui
+mixed-port: 7890            # combined HTTP/SOCKS5 proxy port
+allow-lan: true             # let other LAN devices use this board as proxy
+external-controller: 0.0.0.0:9090   # RESTful API (used by the web dashboard)
+external-ui: ui             # relative to the -d directory, i.e. /etc/mihomo/ui
 
 tun:
   enable: true
-  stack: system             # 也可 gvisor
+  stack: system             # or gvisor
   auto-route: true
   auto-detect-interface: true
   dns-hijack:
@@ -25,12 +26,12 @@ dns:
     - 223.5.5.5
     - 119.29.29.29
 
-# 节点来源。二选一：
-# 1) 订阅链接（推荐）：
+# Proxy source. Pick one:
+# 1) Subscription URL (recommended):
 # proxy-providers:
 #   airport:
 #     type: http
-#     url: "https://你的订阅地址"
+#     url: "https://your-subscription-url"
 #     interval: 86400
 #     health-check:
 #       enable: true
@@ -43,7 +44,7 @@ dns:
 # rules:
 #   - MATCH,PROXY
 #
-# 2) 手写节点：直接填 proxies/proxy-groups/rules
+# 2) Hand-written nodes: fill in proxies/proxy-groups/rules directly
 proxies: []
 proxy-groups: []
 rules:

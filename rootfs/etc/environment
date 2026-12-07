@@ -1,5 +1,6 @@
 PATH="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
-# mihomo mixed-port（/etc/mihomo/config.yaml）；systemd 系统服务不读本文件，mihomo 自身不受影响
+# mihomo mixed-port (see /etc/mihomo/config.yaml); systemd services do not
+# read this file, so mihomo itself is unaffected
 http_proxy="http://127.0.0.1:7890"
 https_proxy="http://127.0.0.1:7890"
 no_proxy="localhost,127.0.0.1"
