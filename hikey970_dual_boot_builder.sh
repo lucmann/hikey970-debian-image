@@ -24,6 +24,7 @@ SOFTWARE="acl \
 ,fonts-noto-cjk \
 ,freeglut3-dev \
 ,g++ \
+,gcc \
 ,gdisk \
 ,git \
 ,glmark2-es2-drm \
