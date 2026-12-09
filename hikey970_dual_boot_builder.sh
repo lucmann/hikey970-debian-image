@@ -65,6 +65,7 @@ SOFTWARE="acl \
 ,libxxf86vm-dev \
 ,lightdm \
 ,mesa-utils \
+,meson \
 ,net-tools \
 ,ninja-build \
 ,parted \
@@ -80,6 +81,7 @@ SOFTWARE="acl \
 ,ssh \
 ,sudo \
 ,systemd \
+,tig \
 ,vim-nox \
 ,vulkan-tools \
 ,wayland-protocols \
