@@ -369,6 +369,11 @@ bootstrap_stage_2() {
   [ -f "rootfs/etc/default/rng-tools" ] && cp rootfs/etc/default/rng-tools ${WORK_ROOTFS}/etc/default/ 2>/dev/null || true
   [ -d "rootfs/etc/mihomo" ] && cp -r rootfs/etc/mihomo ${WORK_ROOTFS}/etc/ 2>/dev/null || true
   [ -d "rootfs/etc/sysctl.d" ] && cp -r rootfs/etc/sysctl.d ${WORK_ROOTFS}/etc/ 2>/dev/null || true
+  # sudoers.d files must be mode 0440 (sudo skips files writable by group/other)
+  if [ -d "rootfs/etc/sudoers.d" ]; then
+    cp -r rootfs/etc/sudoers.d ${WORK_ROOTFS}/etc/
+    chmod 440 ${WORK_ROOTFS}/etc/sudoers.d/*
+  fi
   [ -d "rootfs/lib" ] && cp -r rootfs/lib/* ${WORK_ROOTFS}/lib/ 2>/dev/null || true
   [ -d "rootfs/root" ] && cp -r rootfs/root/* ${WORK_ROOTFS}/root/ 2>/dev/null || true
 
