@@ -457,6 +457,23 @@ EOF
     chroot ${WORK_ROOTFS} /root/init.sh || echo "Warning: init.sh failed or not found"
   fi
 
+  # Install rustup (with the stable toolchain) for user hi, into its home.
+  # rustup-init is fetched on the host because the chroot has no curl/wget;
+  # the toolchain components are downloaded by rustup-init itself.
+  # Must run after init.sh, which creates user hi.
+  echo "Installing rustup for user hi..."
+  curl -fL "https://static.rust-lang.org/rustup/dist/aarch64-unknown-linux-gnu/rustup-init" \
+    -o ${WORK_ROOTFS}/tmp/rustup-init
+  chmod +x ${WORK_ROOTFS}/tmp/rustup-init
+  if ! chroot ${WORK_ROOTFS} sh -c \
+    'export RUSTUP_HOME=/home/hi/.rustup CARGO_HOME=/home/hi/.cargo
+     /tmp/rustup-init -y --no-modify-path
+     chown -R hi:hi /home/hi/.rustup /home/hi/.cargo
+     rm /tmp/rustup-init'; then
+    echo "Error: failed to install rustup"
+    exit 1
+  fi
+
   echo "Stage 2 complete!"
 }
 
