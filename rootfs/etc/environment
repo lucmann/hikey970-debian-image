@@ -1,4 +1,4 @@
-PATH="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+PATH="/home/hi/.cargo/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
 # mihomo mixed-port (see /etc/mihomo/config.yaml); systemd services do not
 # read this file, so mihomo itself is unaffected
 http_proxy="http://127.0.0.1:7890"
