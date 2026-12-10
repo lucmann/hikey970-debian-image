@@ -35,6 +35,7 @@ SOFTWARE="acl \
 ,iw \
 ,libboost-dev \
 ,libdecor-0-dev \
+,libdrm-dev \
 ,libelf-dev \
 ,libexpat1-dev \
 ,libglfw3-dev \
@@ -47,6 +48,8 @@ SOFTWARE="acl \
 ,libssl-dev \
 ,libstb-dev \
 ,libtinyobjloader-dev \
+,libudev-dev \
+,libunwind-dev \
 ,libvulkan-dev \
 ,libwayland-dev \
 ,libx11-dev \
@@ -411,6 +414,17 @@ EOF
       echo "Error: failed to install extra packages: ${EXTRA_PACKAGES}"
       exit 1
     fi
+
+    # Debian ships the LLVM 22 binaries with a -22 suffix (llvm-config-22,
+    # ...), but meson's llvm dependency probes for the unversioned names.
+    # Provide symlinks in /usr/local/bin, which precedes /usr/bin in PATH.
+    echo "Creating unversioned symlinks for LLVM 22 tools..."
+    chroot ${WORK_ROOTFS} sh -c \
+      'mkdir -p /usr/local/bin
+       for f in /usr/bin/*-22; do
+         [ -e "$f" ] || continue
+         ln -sf "$f" "/usr/local/bin/$(basename "$f" -22)"
+       done'
 
     umount ${WORK_ROOTFS}/dev
     umount ${WORK_ROOTFS}/sys
