@@ -90,6 +90,7 @@ SOFTWARE="acl \
 ,wayland-protocols \
 ,wireless-tools \
 ,wpasupplicant \
+,xclip \
 ,xfce4 \
 ,xserver-xorg \
 "
