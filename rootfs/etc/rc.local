@@ -1,10 +1,13 @@
 #!/bin/bash
 
 # Re-generate ssh host keys on first boot (init.sh deleted the ones baked in
-# during debootstrap). ssh.service may have already failed at boot because
-# the keys were missing, so restart it afterwards.
+# during debootstrap). ssh.service races ahead of sshd-keygen.service and
+# burns through its restart rate limit before the keys exist, so the failure
+# state must be cleared before restarting, or the restart is rejected with
+# "Start request repeated too quickly".
 if [ ! -f /etc/ssh/ssh_host_rsa_key ]; then
     dpkg-reconfigure openssh-server
+    systemctl reset-failed ssh.service
     systemctl restart ssh.service 2>/dev/null || true
     systemctl restart ssh.socket 2>/dev/null || true
 fi
