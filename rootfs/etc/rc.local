@@ -1,4 +1,10 @@
 #!/bin/bash
 
-# re-generate ssh host key
-test -f /etc/ssh/ssh_host_rsa_key || dpkg-reconfigure openssh-server
+# Re-generate ssh host keys on first boot (init.sh deleted the ones baked in
+# during debootstrap). ssh.service may have already failed at boot because
+# the keys were missing, so restart it afterwards.
+if [ ! -f /etc/ssh/ssh_host_rsa_key ]; then
+    dpkg-reconfigure openssh-server
+    systemctl restart ssh.service 2>/dev/null || true
+    systemctl restart ssh.socket 2>/dev/null || true
+fi
