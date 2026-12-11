@@ -70,6 +70,7 @@ SOFTWARE="acl \
 ,libxshmfence-dev \
 ,libxxf86vm-dev \
 ,lightdm \
+,llvm \
 ,llvm-19-dev \
 ,mesa-utils \
 ,meson \
