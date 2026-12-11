@@ -10,6 +10,7 @@ REQUIRED="debootstrap img2simg mkfs.ext4 mkfs.vfat sgdisk parted losetup curl"
 MIRRORS=${MIRRORS:-}
 SOFTWARE="acl \
 ,alacritty \
+,bindgen \
 ,bison \
 ,chrony \
 ,cmake \
