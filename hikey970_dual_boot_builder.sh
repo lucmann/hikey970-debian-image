@@ -34,6 +34,8 @@ SOFTWARE="acl \
 ,iproute2 \
 ,iw \
 ,libboost-dev \
+,libclang-19-dev \
+,libclang-cpp19-dev \
 ,libdecor-0-dev \
 ,libdrm-dev \
 ,libelf-dev \
@@ -42,6 +44,7 @@ SOFTWARE="acl \
 ,libglib2.0-bin \
 ,libglm-dev \
 ,libglvnd-dev \
+,libllvmspirvlib-19-dev \
 ,libpng-dev \
 ,librsvg2-common \
 ,libselinux1-dev \
@@ -67,6 +70,7 @@ SOFTWARE="acl \
 ,libxshmfence-dev \
 ,libxxf86vm-dev \
 ,lightdm \
+,llvm-19-dev \
 ,mesa-utils \
 ,meson \
 ,net-tools \
@@ -95,15 +99,11 @@ SOFTWARE="acl \
 ,xserver-xorg \
 "
 
-# Extra packages installed via chroot apt in stage 2. These live in
-# <distro>-updates / <distro>-security, which debootstrap --include cannot
-# see (it only resolves packages from the base suite).
-# firefox-esr is in the base suite too, but installing it here picks up the
-# current security-tracked ESR instead of the frozen release version.
+# Extra packages installed via chroot apt in stage 2 (with <distro>-updates
+# and <distro>-security enabled). firefox-esr is in the base suite too, but
+# installing it here picks up the current security-tracked ESR instead of the
+# frozen release version.
 EXTRA_PACKAGES="\
-llvm-22-dev \
-libclang-22-dev \
-libclang-cpp22-dev \
 firefox-esr \
 firefox-esr-l10n-zh-cn \
 "
@@ -415,17 +415,6 @@ EOF
       echo "Error: failed to install extra packages: ${EXTRA_PACKAGES}"
       exit 1
     fi
-
-    # Debian ships the LLVM 22 binaries with a -22 suffix (llvm-config-22,
-    # ...), but meson's llvm dependency probes for the unversioned names.
-    # Provide symlinks in /usr/local/bin, which precedes /usr/bin in PATH.
-    echo "Creating unversioned symlinks for LLVM 22 tools..."
-    chroot ${WORK_ROOTFS} sh -c \
-      'mkdir -p /usr/local/bin
-       for f in /usr/bin/*-22; do
-         [ -e "$f" ] || continue
-         ln -sf "$f" "/usr/local/bin/$(basename "$f" -22)"
-       done'
 
     umount ${WORK_ROOTFS}/dev
     umount ${WORK_ROOTFS}/sys
