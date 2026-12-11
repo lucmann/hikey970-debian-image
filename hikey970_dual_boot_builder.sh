@@ -86,6 +86,7 @@ SOFTWARE="acl \
 ,ristretto \
 ,rng-tools5 \
 ,scrot \
+,spirv-tools \
 ,ssh \
 ,sudo \
 ,systemd \
