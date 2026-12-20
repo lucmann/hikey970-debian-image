@@ -88,6 +88,7 @@ SOFTWARE="acl \
 ,rng-tools5 \
 ,scrot \
 ,spirv-tools \
+,strace \
 ,ssh \
 ,sudo \
 ,systemd \
@@ -100,6 +101,7 @@ SOFTWARE="acl \
 ,xclip \
 ,xfce4 \
 ,xserver-xorg \
+,xtrace \
 "
 
 # Extra packages installed via chroot apt in stage 2 (with <distro>-updates
